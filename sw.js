@@ -1,6 +1,4 @@
-const CACHE_NAME = 'kantong-pribadi-offline-v2';
-
-const CACHE_NAME = 'kantong-pribadi-offline-v3';
+const CACHE_NAME = 'kantong-pribadi-offline-v4';
 
 // Daftar aset inti dan CDN yang disimpan ke memori perangkat
 const ASSETS_TO_CACHE = [
