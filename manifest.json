@@ -1,0 +1,25 @@
+{
+"name": "Kantong Pribadi - M-Banking",
+"short_name": "Kantong Pribadi",
+"description": "Aplikasi pencatat keuangan dan saldo kantong pribadi bergaya M-Banking",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#060B14",
+"theme_color": "#1D4ED8",
+"icons": [
+{
+"src": "./icon-192.png",
+"sizes": "192x192",
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": "./icon-512.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any maskable"
+}
+]
+}
