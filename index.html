@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kantong Pribadi</title>
+  <title>Kantong Pribadi - M-Banking</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -16,16 +16,22 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
           },
           colors: {
-            brand: {
-              DEFAULT: '#10b981',
-              dark: '#059669',
-              bg: '#121915',
-              card: '#1b2620',
-              accent: '#15803d'
+            mbank: {
+              lightBg: '#F4F7FC',
+              lightCard: '#FFFFFF',
+              darkBg: '#060B14',
+              darkCard: '#0D1525',
+              darkSurface: '#131F36',
+              primary: '#1D4ED8',
+              accent: '#0EA5E9'
             }
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(15, 23, 42, 0.08)',
+            'glow': '0 12px 32px -8px rgba(37, 99, 235, 0.35)'
           }
         }
       }
@@ -33,9 +39,9 @@
   </script>
   <style>
     body {
-      background-color: #0f1412;
-      color: #f3f4f6;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -44,89 +50,143 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    /* Efek kilau halus pada kartu virtual M-Banking */
+    .card-shimmer::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 75% 25%, rgba(255, 255, 255, 0.16) 0%, transparent 55%);
+      pointer-events: none;
+    }
   </style>
 </head>
-<body class="flex flex-col h-screen max-w-md mx-auto relative overflow-hidden bg-[#0d1210]">
+<body class="flex flex-col h-screen max-w-md mx-auto relative overflow-hidden bg-mbank-lightBg dark:bg-mbank-darkBg text-slate-800 dark:text-slate-100">
 
-  <!-- TOP HEADER -->
-  <header class="flex justify-between items-center px-5 pt-5 pb-3 border-b border-emerald-950/40">
-    <h1 class="text-2xl font-bold tracking-tight text-white">Kantong Pribadi</h1>
-    <button onclick="openSettingsModal()" class="p-2 rounded-full hover:bg-emerald-950/40 text-gray-300">
-      <i data-lucide="settings" class="w-6 h-6"></i>
-    </button>
+  <!-- TOP HEADER M-BANKING -->
+  <header class="flex justify-between items-center px-5 pt-5 pb-3 bg-white/80 dark:bg-mbank-darkBg/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 z-10">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-700 via-blue-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+        <i data-lucide="landmark" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <p class="text-[11px] font-medium text-slate-400 dark:text-slate-400">Personal Mobile Banking</p>
+        <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">Kantong Pribadi</h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <!-- TOMBOL TOGGLE LIGHT / DARK MODE -->
+      <button onclick="toggleTheme()" title="Ganti Tema Terang/Gelap" class="p-2.5 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-600 dark:text-sky-400 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors border border-slate-200/60 dark:border-slate-800">
+        <i id="themeIcon" data-lucide="sun" class="w-5 h-5"></i>
+      </button>
+      <!-- TOMBOL PENGATURAN -->
+      <button onclick="openSettingsModal()" title="Pengaturan" class="p-2.5 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors border border-slate-200/60 dark:border-slate-800">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+      </button>
+    </div>
   </header>
 
-  <!-- MONTH NAVIGATION -->
-  <div class="flex justify-center items-center gap-6 py-2.5">
-    <button onclick="changeMonth(-1)" class="p-1 text-gray-400 hover:text-white">
-      <i data-lucide="chevron-left" class="w-5 h-5"></i>
-    </button>
-    <!-- CLICKABLE MONTH TEXT FOR POPUP PICKER -->
-    <button onclick="openMonthPickerModal()" class="flex items-center gap-1.5 px-3 py-1 rounded-xl hover:bg-[#18221c] transition-colors">
-      <span id="currentMonthText" class="text-base font-semibold tracking-wide text-white">Oktober 2026</span>
-      <i data-lucide="chevron-down" class="w-4 h-4 text-emerald-400"></i>
-    </button>
-    <button onclick="changeMonth(1)" class="p-1 text-gray-400 hover:text-white">
-      <i data-lucide="chevron-right" class="w-5 h-5"></i>
-    </button>
+  <!-- MONTH NAVIGATION PILL -->
+  <div class="flex justify-center items-center py-3 px-5">
+    <div class="inline-flex items-center gap-4 bg-white dark:bg-mbank-darkCard px-2 py-1.5 rounded-2xl shadow-soft border border-slate-200/70 dark:border-slate-800/80">
+      <button onclick="changeMonth(-1)" class="p-1.5 rounded-xl text-slate-400 hover:text-blue-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      </button>
+      <button onclick="openMonthPickerModal()" class="flex items-center gap-2 px-3 py-1 rounded-xl hover:bg-blue-50/70 dark:hover:bg-slate-800/70 transition-colors">
+        <i data-lucide="calendar-days" class="w-4 h-4 text-blue-600 dark:text-sky-400"></i>
+        <span id="currentMonthText" class="text-xs font-bold tracking-wide text-slate-800 dark:text-white">Oktober 2026</span>
+        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+      </button>
+      <button onclick="changeMonth(1)" class="p-1.5 rounded-xl text-slate-400 hover:text-blue-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </div>
   </div>
 
   <!-- MAIN SCROLLABLE CONTENT -->
-  <main class="flex-1 overflow-y-auto px-4 pb-28 no-scrollbar" id="mainContent">
+  <main class="flex-1 overflow-y-auto px-5 pb-28 no-scrollbar" id="mainContent">
 
     <!-- VIEW: BERANDA -->
     <div id="viewBeranda" class="space-y-6 mt-1">
-      <!-- SALDO UTAMA CARD -->
-      <div class="relative bg-gradient-to-br from-emerald-600 via-emerald-700 to-emerald-900 rounded-3xl p-5 text-white shadow-lg overflow-hidden border border-emerald-500/20">
-        <div class="absolute -right-4 -bottom-4 opacity-10 pointer-events-none">
-          <i data-lucide="wallet" class="w-48 h-48"></i>
-        </div>
+      <!-- KARTU SALDO UTAMA VIRTUAL M-BANKING -->
+      <div class="relative card-shimmer bg-gradient-to-br from-blue-600 via-blue-700 to-slate-900 dark:from-blue-600 dark:via-indigo-900 dark:to-[#040812] rounded-3xl p-5 text-white shadow-glow overflow-hidden border border-blue-400/30 dark:border-blue-500/20">
+        <!-- Dekorasi Chip Kartu & Gelombang -->
+        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-sky-400/15 blur-xl pointer-events-none"></div>
+        <div class="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-blue-500/20 blur-xl pointer-events-none"></div>
 
-        <div class="flex justify-between items-center mb-1">
-          <div class="flex items-center gap-2 text-emerald-100/90 text-sm font-medium">
-            <i data-lucide="wallet" class="w-4 h-4"></i>
-            <span>Total Keseluruhan Saldo</span>
+        <!-- Baris Atas Kartu -->
+        <div class="flex justify-between items-center mb-2 relative z-10">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[10px] font-semibold tracking-wider uppercase text-sky-100 border border-white/15">
+              Total Aset Aktif
+            </span>
           </div>
-          <button onclick="toggleHideBalance()" class="p-1.5 text-emerald-100 hover:text-white rounded-full">
-            <i id="eyeIcon" data-lucide="eye" class="w-5 h-5"></i>
+          <button onclick="toggleHideBalance()" class="p-2 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white rounded-xl transition-colors border border-white/10">
+            <i id="eyeIcon" data-lucide="eye" class="w-4 h-4"></i>
           </button>
         </div>
 
-        <div id="totalBalanceText" class="text-3xl font-extrabold tracking-tight my-3">
-          Rp 0
+        <!-- Nominal Saldo -->
+        <div class="my-3 relative z-10">
+          <p class="text-[11px] text-blue-100/80 font-medium mb-0.5">Saldo Keseluruhan</p>
+          <div id="totalBalanceText" class="text-3xl font-extrabold tracking-tight text-white">
+            Rp 0
+          </div>
         </div>
 
-        <!-- CASH FLOW SUMMARY CARD -->
-        <div class="bg-black/20 backdrop-blur-md rounded-2xl p-3.5 mt-4 border border-white/10 grid grid-cols-2 gap-2">
+        <!-- RINGKASAN ARUS KAS (GLASSMORPHISM) -->
+        <div class="relative z-10 bg-white/10 dark:bg-black/30 backdrop-blur-md rounded-2xl p-3.5 mt-4 border border-white/15 grid grid-cols-2 gap-3">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-full bg-emerald-500/30 flex items-center justify-center text-emerald-300">
-              <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+            <div class="w-9 h-9 rounded-xl bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-emerald-300 shrink-0">
+              <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
             </div>
-            <div>
-              <p class="text-[11px] text-emerald-200/80 font-medium">Pemasukan</p>
-              <p id="totalIncomeText" class="text-xs font-bold text-white">Rp 0</p>
+            <div class="min-w-0">
+              <p class="text-[10px] text-blue-100/80 font-medium">Pemasukan</p>
+              <p id="totalIncomeText" class="text-xs font-bold text-white truncate">Rp 0</p>
             </div>
           </div>
-          <div class="flex items-center gap-3 border-l border-white/10 pl-3">
-            <div class="w-9 h-9 rounded-full bg-rose-500/30 flex items-center justify-center text-rose-300">
-              <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+          <div class="flex items-center gap-3 border-l border-white/15 pl-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-400/20 border border-rose-300/30 flex items-center justify-center text-rose-300 shrink-0">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             </div>
-            <div>
-              <p class="text-[11px] text-emerald-200/80 font-medium">Pengeluaran</p>
-              <p id="totalExpenseText" class="text-xs font-bold text-white">Rp 0</p>
+            <div class="min-w-0">
+              <p class="text-[10px] text-blue-100/80 font-medium">Pengeluaran</p>
+              <p id="totalExpenseText" class="text-xs font-bold text-white truncate">Rp 0</p>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- KANTONG SECTION -->
+      <!-- KANTONG / REKENING SECTION -->
       <div>
-        <div class="flex justify-between items-center mb-3">
-          <h2 class="text-base font-bold text-white">Kantong</h2>
-          <button onclick="openManageWalletsModal()" class="text-xs text-emerald-500 hover:underline font-medium">Kelola</button>
+        <div class="flex justify-between items-center mb-3.5">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-800 dark:text-white tracking-tight">Rekening & Kantong</h2>
+            <p class="text-[11px] text-slate-400">Ketuk kartu untuk filter riwayat transaksi</p>
+          </div>
+          <button onclick="openManageWalletsModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-sky-400 text-xs font-bold hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span>Kelola</span>
+          </button>
         </div>
 
-        <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1" id="walletsContainer">
+        <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2" id="walletsContainer">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- RINGKASAN TRANSAKSI TERBARU DI BERANDA -->
+      <div>
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-sm font-extrabold text-slate-800 dark:text-white tracking-tight">Mutasi Bulan Ini</h2>
+          <button onclick="switchTab('transaksi')" class="text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline">
+            Lihat Semua
+          </button>
+        </div>
+        <div id="recentPreviewContainer" class="space-y-2.5">
           <!-- Rendered dynamically -->
         </div>
       </div>
@@ -136,212 +196,232 @@
     <div id="viewTransaksi" class="space-y-4 mt-1 hidden">
       <!-- SEARCH BAR -->
       <div class="relative">
-        <i data-lucide="search" class="w-5 h-5 absolute left-3.5 top-3 text-gray-400"></i>
-        <input id="searchInput" onkeyup="renderTransactions()" type="text" placeholder="Cari keterangan atau catatan..." class="w-full bg-[#18221c] border border-emerald-900/30 rounded-xl pl-11 pr-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500">
+        <i data-lucide="search" class="w-4 h-4 absolute left-4 top-3.5 text-slate-400"></i>
+        <input id="searchInput" onkeyup="renderTransactions()" type="text" placeholder="Cari mutasi, kategori, atau catatan..." class="w-full bg-white dark:bg-mbank-darkCard border border-slate-200 dark:border-slate-800 rounded-2xl pl-11 pr-4 py-3 text-xs text-slate-800 dark:text-white placeholder-slate-400 shadow-soft focus:outline-none focus:border-blue-500 dark:focus:border-sky-500 transition-colors">
       </div>
 
       <!-- FILTER TABS -->
-      <div class="flex bg-[#16201a] p-1 rounded-xl text-xs">
-        <button onclick="setFilterType('all')" id="btnFilterAll" class="flex-1 py-2 text-center rounded-lg font-medium bg-[#27382d] text-white">Semua</button>
-        <button onclick="setFilterType('in')" id="btnFilterIn" class="flex-1 py-2 text-center rounded-lg font-medium text-gray-400 hover:text-white">Pemasukan</button>
-        <button onclick="setFilterType('out')" id="btnFilterOut" class="flex-1 py-2 text-center rounded-lg font-medium text-gray-400 hover:text-white">Pengeluaran</button>
+      <div class="flex bg-slate-200/70 dark:bg-mbank-darkCard p-1 rounded-2xl text-xs border border-slate-200/50 dark:border-slate-800">
+        <button onclick="setFilterType('all')" id="btnFilterAll" class="flex-1 py-2 text-center rounded-xl font-bold bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-sm transition-all">Semua</button>
+        <button onclick="setFilterType('in')" id="btnFilterIn" class="flex-1 py-2 text-center rounded-xl font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all">Pemasukan</button>
+        <button onclick="setFilterType('out')" id="btnFilterOut" class="flex-1 py-2 text-center rounded-xl font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all">Pengeluaran</button>
       </div>
 
       <!-- TRANSACTIONS LIST -->
-      <div class="space-y-3" id="transactionListContainer">
+      <div class="space-y-2.5" id="transactionListContainer">
         <!-- Rendered dynamically -->
       </div>
     </div>
 
   </main>
 
-  <!-- FLOATING ACTION BUTTON -->
-  <button onclick="openAddModal()" class="fixed bottom-20 right-5 z-20 flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-3 rounded-2xl shadow-xl border border-emerald-400/30 active:scale-95 transition-transform">
+  <!-- FLOATING ACTION BUTTON (CATAT TRANSAKSI) -->
+  <button onclick="openAddModal()" class="fixed bottom-24 right-5 z-20 flex items-center gap-2 bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white font-bold px-5 py-3.5 rounded-2xl shadow-glow active:scale-95 transition-all">
     <i data-lucide="plus" class="w-5 h-5"></i>
-    <span class="text-sm">Tambah</span>
+    <span class="text-xs tracking-wide">Catat</span>
   </button>
 
-  <!-- BOTTOM NAVIGATION BAR -->
-  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#121a16]/95 backdrop-blur-md border-t border-emerald-900/30 py-3 px-6 flex justify-around items-center z-10">
-    <button onclick="switchTab('beranda')" id="navBeranda" class="flex flex-col items-center gap-1 text-emerald-500 w-1/2">
-      <i data-lucide="home" class="w-6 h-6"></i>
-      <span class="text-xs font-medium">Beranda</span>
+  <!-- BOTTOM NAVIGATION BAR M-BANKING -->
+  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 dark:bg-mbank-darkCard/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800/90 py-2.5 px-6 flex justify-around items-center z-10 shadow-soft">
+    <button onclick="switchTab('beranda')" id="navBeranda" class="flex flex-col items-center gap-1 text-blue-600 dark:text-sky-400 w-1/2 py-1 rounded-xl transition-colors">
+      <i data-lucide="layout-grid" class="w-5 h-5"></i>
+      <span class="text-[11px] font-bold">Beranda</span>
     </button>
-    <button onclick="switchTab('transaksi')" id="navTransaksi" class="flex flex-col items-center gap-1 text-gray-400 hover:text-white w-1/2">
-      <i data-lucide="receipt" class="w-6 h-6"></i>
-      <span class="text-xs font-medium">Transaksi</span>
+    <button onclick="switchTab('transaksi')" id="navTransaksi" class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 w-1/2 py-1 rounded-xl transition-colors">
+      <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+      <span class="text-[11px] font-semibold">Mutasi</span>
     </button>
   </nav>
 
   <!-- MODAL: PICKER BULAN & TAHUN -->
-  <div id="monthPickerModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-[#18221c] w-full max-w-xs rounded-3xl p-5 border border-emerald-900/40 shadow-2xl">
-      <!-- Header Tahun -->
+  <div id="monthPickerModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-mbank-darkCard w-full max-w-xs rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl">
       <div class="flex justify-between items-center mb-5 px-2">
-        <button onclick="changePickerYear(-1)" class="p-1 text-gray-400 hover:text-white">
-          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        <button onclick="changePickerYear(-1)" class="p-2 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-600 dark:text-slate-300 hover:text-blue-600">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
-        <span id="pickerYearText" class="text-lg font-bold text-white tracking-wider">2026</span>
-        <button onclick="changePickerYear(1)" class="p-1 text-gray-400 hover:text-white">
-          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        <span id="pickerYearText" class="text-base font-extrabold text-slate-800 dark:text-white tracking-wider">2026</span>
+        <button onclick="changePickerYear(1)" class="p-2 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-600 dark:text-slate-300 hover:text-blue-600">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- Grid Bulan -->
-      <div class="grid grid-cols-3 gap-2.5 mb-6" id="monthGrid">
-        <!-- Dynamic month buttons -->
-      </div>
+      <div class="grid grid-cols-3 gap-2 mb-6" id="monthGrid"></div>
 
-      <!-- Actions -->
       <div class="grid grid-cols-2 gap-3">
-        <button onclick="closeMonthPickerModal()" class="py-2.5 rounded-xl bg-[#233027] text-gray-300 font-semibold text-xs border border-emerald-900/30">
+        <button onclick="closeMonthPickerModal()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-600 dark:text-slate-300 font-bold text-xs">
           Batal
         </button>
-        <button onclick="applyMonthPicker()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-lg">
-          Pilih
+        <button onclick="applyMonthPicker()" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/25">
+          Terapkan
         </button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: TAMBAH / EDIT TRANSAKSI -->
-  <div id="transactionModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
-    <div class="bg-[#141d18] w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-emerald-800/40 max-h-[90vh] overflow-y-auto">
+  <div id="transactionModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
+    <div class="bg-white dark:bg-mbank-darkCard w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-slate-200 dark:border-slate-800 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
       <div class="flex justify-between items-center mb-4">
         <div class="flex items-center gap-3">
-          <button onclick="closeModal()" class="text-gray-400 hover:text-white">
-            <i data-lucide="arrow-left" class="w-6 h-6"></i>
+          <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-600 dark:text-slate-300">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
           </button>
-          <h3 id="txModalTitle" class="text-lg font-bold text-white">Tambah Transaksi</h3>
+          <h3 id="txModalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">Catat Transaksi</h3>
         </div>
-        <div class="flex bg-[#1d2b24] p-1 rounded-lg text-xs">
-          <button id="typeOutBtn" onclick="setTxType('out')" class="px-3 py-1 rounded-md bg-rose-600 text-white font-medium">Pengeluaran</button>
-          <button id="typeInBtn" onclick="setTxType('in')" class="px-3 py-1 rounded-md text-gray-400 font-medium">Pemasukan</button>
+        <div class="flex bg-slate-100 dark:bg-mbank-darkSurface p-1 rounded-xl text-xs">
+          <button id="typeOutBtn" onclick="setTxType('out')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold transition-all">Keluar</button>
+          <button id="typeInBtn" onclick="setTxType('in')" class="px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 font-bold transition-all">Masuk</button>
         </div>
       </div>
 
       <input type="hidden" id="editingTxId" value="">
 
-      <div class="my-4">
-        <label class="text-xs text-gray-400 mb-1 block">Nominal (Rp)</label>
-        <div class="flex items-center gap-2 border-b border-emerald-800/60 pb-2">
-          <span class="text-2xl font-bold text-rose-500" id="amountPrefix">Rp</span>
-          <input type="number" id="inputAmount" placeholder="0" class="w-full bg-transparent text-3xl font-bold text-white focus:outline-none">
+      <div class="my-4 bg-slate-50 dark:bg-mbank-darkSurface p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+        <label class="text-[11px] font-semibold text-slate-400 mb-1 block">Nominal Transaksi</label>
+        <div class="flex items-center gap-2">
+          <span class="text-2xl font-extrabold text-rose-500" id="amountPrefix">Rp</span>
+          <input type="number" id="inputAmount" placeholder="0" class="w-full bg-transparent text-3xl font-extrabold text-slate-900 dark:text-white focus:outline-none">
         </div>
       </div>
 
       <div class="mb-4">
-        <div class="flex items-center bg-[#1d2b24] rounded-xl px-3 py-2.5 gap-2 border border-emerald-900/40">
-          <i data-lucide="edit-3" class="w-5 h-5 text-gray-400"></i>
-          <input type="text" id="inputTitle" placeholder="Keterangan (misal: Makan Siang)" class="w-full bg-transparent text-xs text-white focus:outline-none placeholder-gray-500">
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5 block">Keterangan</label>
+        <div class="flex items-center bg-slate-50 dark:bg-mbank-darkSurface rounded-2xl px-3.5 py-3 gap-2.5 border border-slate-200 dark:border-slate-800">
+          <i data-lucide="file-edit" class="w-4 h-4 text-blue-600 dark:text-sky-400"></i>
+          <input type="text" id="inputTitle" placeholder="Contoh: Makan Siang, Transfer Gaji..." class="w-full bg-transparent text-xs text-slate-800 dark:text-white focus:outline-none placeholder-slate-400">
         </div>
       </div>
 
       <!-- Category Selection -->
       <div class="mb-4">
         <div class="flex justify-between items-center mb-2">
-          <label class="text-xs text-gray-400 font-medium">Kategori</label>
-          <button onclick="openManageCategoriesModal()" class="text-xs text-emerald-400 hover:underline flex items-center gap-1">
-            <i data-lucide="settings" class="w-3 h-3"></i> Kelola Kategori
+          <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Pilih Kategori</label>
+          <button onclick="openManageCategoriesModal()" class="text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline flex items-center gap-1">
+            <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Kelola Kategori
           </button>
         </div>
         <div class="grid grid-cols-3 gap-2" id="categoryGrid"></div>
       </div>
 
       <div class="mb-4">
-        <label class="text-xs text-gray-400 mb-2 block font-medium">Pilih Kantong</label>
-        <select id="inputWallet" class="w-full bg-[#1d2b24] border border-emerald-900/40 rounded-xl p-3 text-xs text-white focus:outline-none"></select>
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5 block">Sumber Kantong / Rekening</label>
+        <select id="inputWallet" class="w-full bg-slate-50 dark:bg-mbank-darkSurface border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none"></select>
       </div>
 
       <!-- TANGGAL TRANSAKSI -->
-      <div class="mb-4">
-        <label class="text-xs text-gray-400 mb-1 block font-medium">Tanggal Transaksi</label>
-        <div class="bg-[#1d2b24] border border-emerald-900/40 rounded-xl p-3 flex items-center gap-3">
-          <i data-lucide="calendar" class="w-5 h-5 text-emerald-400"></i>
-          <input type="date" id="inputDate" onchange="updateFormattedDateDisplay()" class="bg-transparent text-xs text-white focus:outline-none flex-1">
+      <div class="mb-5">
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5 block">Tanggal Transaksi</label>
+        <div class="bg-slate-50 dark:bg-mbank-darkSurface border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 flex items-center gap-3">
+          <i data-lucide="calendar" class="w-4 h-4 text-blue-600 dark:text-sky-400"></i>
+          <input type="date" id="inputDate" onchange="updateFormattedDateDisplay()" class="bg-transparent text-xs font-semibold text-slate-800 dark:text-white focus:outline-none flex-1">
         </div>
-        <p id="formattedDateText" class="text-[11px] text-emerald-400/90 font-medium mt-1.5 pl-1"></p>
+        <p id="formattedDateText" class="text-[11px] text-blue-600 dark:text-sky-400 font-semibold mt-1.5 pl-1"></p>
       </div>
 
-      <button onclick="saveTransaction()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg mt-2">
+      <button onclick="saveTransaction()" class="w-full bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white font-bold py-3.5 rounded-2xl shadow-glow transition-all">
         Simpan Transaksi
       </button>
     </div>
   </div>
 
   <!-- MODAL: KELOLA KANTONG -->
-  <div id="manageWalletsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
-    <div class="bg-[#141d18] w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-emerald-800/40 max-h-[85vh] overflow-y-auto">
+  <div id="manageWalletsModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
+    <div class="bg-white dark:bg-mbank-darkCard w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-slate-200 dark:border-slate-800 max-h-[85vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
       <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-bold text-white">Kelola Kantong</h3>
-        <button onclick="closeManageWalletsModal()" class="text-gray-400 hover:text-white">
-          <i data-lucide="x" class="w-6 h-6"></i>
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Kelola Rekening & Kantong</h3>
+        <button onclick="closeManageWalletsModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-500 dark:text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="space-y-3 mb-4" id="walletsManageList"></div>
+      <div class="space-y-2.5 mb-5" id="walletsManageList"></div>
 
-      <button onclick="openWalletFormModal()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs">
-        <i data-lucide="plus" class="w-4 h-4"></i> Tambah Kantong Baru
+      <button onclick="openWalletFormModal()" class="w-full bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white font-bold py-3.5 rounded-2xl shadow-glow flex items-center justify-center gap-2 text-xs">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i> Tambah Rekening / Kantong Baru
       </button>
     </div>
   </div>
 
   <!-- MODAL: FORM KANTONG -->
-  <div id="walletFormModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
-    <div class="bg-[#141d18] w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-emerald-800/40">
+  <div id="walletFormModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
+    <div class="bg-white dark:bg-mbank-darkCard w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-slate-200 dark:border-slate-800">
+      <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
       <div class="flex justify-between items-center mb-4">
-        <h3 id="walletFormTitle" class="text-lg font-bold text-white">Tambah Kantong</h3>
-        <button onclick="closeWalletFormModal()" class="text-gray-400 hover:text-white">
-          <i data-lucide="x" class="w-6 h-6"></i>
+        <h3 id="walletFormTitle" class="text-base font-extrabold text-slate-900 dark:text-white">Tambah Kantong</h3>
+        <button onclick="closeWalletFormModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-500 dark:text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <input type="hidden" id="editingWalletId" value="">
 
-      <div class="space-y-3">
+      <div class="space-y-3.5">
         <div>
-          <label class="text-xs text-gray-400 mb-1 block">Nama Kantong / Bank / E-Wallet</label>
-          <input type="text" id="walletFormName" placeholder="misal: BCA, SeaBank, GoPay, Cash" class="w-full bg-[#1d2b24] border border-emerald-900/40 rounded-xl p-3 text-xs text-white focus:outline-none">
+          <label class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1 block">Nama Kantong / Bank / E-Wallet</label>
+          <input type="text" id="walletFormName" placeholder="Misal: BCA, Mandiri, SeaBank, GoPay" class="w-full bg-slate-50 dark:bg-mbank-darkSurface border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 text-xs text-slate-800 dark:text-white focus:outline-none">
         </div>
 
         <div>
-          <label class="text-xs text-gray-400 mb-1 block">Saldo Kantong (Rp)</label>
-          <input type="number" id="walletFormInitialBalance" placeholder="0" class="w-full bg-[#1d2b24] border border-emerald-900/40 rounded-xl p-3 text-xs text-emerald-400 font-bold focus:outline-none">
+          <label class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1 block">Saldo Aktif (Rp)</label>
+          <input type="number" id="walletFormInitialBalance" placeholder="0" class="w-full bg-slate-50 dark:bg-mbank-darkSurface border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 text-xs text-blue-600 dark:text-sky-400 font-extrabold focus:outline-none">
         </div>
 
         <div>
-          <label class="text-xs text-gray-400 mb-1 block">Tipe Akun</label>
-          <select id="walletFormCategory" class="w-full bg-[#1d2b24] border border-emerald-900/40 rounded-xl p-3 text-xs text-white focus:outline-none">
-            <option value="Bank Umum">Bank Umum (BCA, Mandiri, BRI, dll)</option>
-            <option value="Bank Digital">Bank Digital (SeaBank, Jago, Blu, dll)</option>
+          <label class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1 block">Jenis Akun</label>
+          <select id="walletFormCategory" class="w-full bg-slate-50 dark:bg-mbank-darkSurface border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 text-xs text-slate-800 dark:text-white focus:outline-none">
+            <option value="Bank Umum">Bank Umum (BCA, Mandiri, BRI, BNI)</option>
+            <option value="Bank Digital">Bank Digital (SeaBank, Jago, Blu)</option>
             <option value="E-Wallet">E-Wallet (GoPay, DANA, ShopeePay, OVO)</option>
             <option value="Tunai">Tunai / Cash</option>
           </select>
         </div>
 
         <div>
-          <label class="text-xs text-gray-400 mb-1 block">Ikon & Warna</label>
+          <label class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1 block">Ikon & Warna Kartu</label>
           <div class="flex gap-3">
-            <select id="walletFormIcon" class="flex-1 bg-[#1d2b24] border border-emerald-900/40 rounded-xl p-3 text-xs text-white focus:outline-none">
+            <select id="walletFormIcon" onchange="clearWalletCustomImage()" class="flex-1 bg-slate-50 dark:bg-mbank-darkSurface border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 text-xs text-slate-800 dark:text-white focus:outline-none">
               <option value="building-2">Bank Umum</option>
               <option value="landmark">Bank Digital</option>
               <option value="smartphone">E-Wallet</option>
-              <option value="wallet">Dompet Cash</option>
-              <option value="credit-card">Kartu Kredit/Debit</option>
+              <option value="wallet">Dompet Tunai</option>
+              <option value="credit-card">Kartu Debit/Kredit</option>
             </select>
-            <select id="walletFormColor" class="flex-1 bg-[#1d2b24] border border-emerald-900/40 rounded-xl p-3 text-xs text-white focus:outline-none">
-              <option value="bg-blue-600">Biru</option>
-              <option value="bg-emerald-600">Hijau</option>
-              <option value="bg-orange-600">Oranye</option>
-              <option value="bg-amber-500">Kuning</option>
-              <option value="bg-purple-600">Ungu</option>
-              <option value="bg-rose-600">Merah</option>
+            <select id="walletFormColor" class="flex-1 bg-slate-50 dark:bg-mbank-darkSurface border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 text-xs text-slate-800 dark:text-white focus:outline-none">
+              <option value="bg-blue-600">Biru Royal</option>
+              <option value="bg-sky-500">Biru Langit</option>
+              <option value="bg-indigo-600">Indigo</option>
+              <option value="bg-emerald-600">Hijau Zamrud</option>
+              <option value="bg-orange-500">Oranye</option>
+              <option value="bg-slate-700">Abu Gelap</option>
             </select>
+          </div>
+          <!-- UPLOAD LOGO / GAMBAR KANTONG -->
+          <div class="mt-2.5 flex items-center justify-between bg-slate-50 dark:bg-mbank-darkSurface border border-dashed border-blue-400/60 dark:border-sky-500/40 rounded-2xl p-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="walletCustomImgPreview" class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700">
+                <i data-lucide="image" class="w-4 h-4 text-blue-600 dark:text-sky-400"></i>
+              </div>
+              <div class="min-w-0">
+                <p id="walletCustomImgLabel" class="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate">Upload Logo / Gambar</p>
+                <p class="text-[10px] text-slate-400">PNG, JPG, WEBP (Otomatis dikompres)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <input type="file" id="walletImageInput" accept="image/*" class="hidden" onchange="handleWalletImageUpload(event)">
+              <button type="button" onclick="document.getElementById('walletImageInput').click()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">
+                Pilih
+              </button>
+              <button type="button" id="btnRemoveWalletImg" onclick="clearWalletCustomImage()" class="p-1.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 hidden" title="Hapus Gambar">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
           </div>
         </div>
 
-        <button onclick="saveWalletForm()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg mt-4">
+        <button onclick="saveWalletForm()" class="w-full bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white font-bold py-3.5 rounded-2xl shadow-glow mt-3">
           Simpan Kantong
         </button>
       </div>
@@ -349,119 +429,155 @@
   </div>
 
   <!-- MODAL: KELOLA KATEGORI TRANSAKSI -->
-  <div id="manageCategoriesModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
-    <div class="bg-[#141d18] w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-emerald-800/40 h-[90vh] flex flex-col">
+  <div id="manageCategoriesModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
+    <div class="bg-white dark:bg-mbank-darkCard w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-slate-200 dark:border-slate-800 h-[88vh] flex flex-col">
+      <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
       <div class="flex justify-between items-center mb-4">
         <div class="flex items-center gap-3">
-          <button onclick="closeManageCategoriesModal()" class="text-gray-400 hover:text-white">
-            <i data-lucide="arrow-left" class="w-6 h-6"></i>
+          <button onclick="closeManageCategoriesModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-600 dark:text-slate-300">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
           </button>
-          <h3 class="text-lg font-bold text-white">Kategori Transaksi</h3>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Kategori Transaksi</h3>
         </div>
+        <button onclick="openCategoryFormModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md">
+          <i data-lucide="plus" class="w-4 h-4"></i> Baru
+        </button>
       </div>
 
-      <div class="flex border-b border-emerald-900/40 mb-4">
-        <button id="catTabOut" onclick="setManageCatTab('out')" class="flex-1 pb-2 text-center text-xs font-bold text-emerald-400 border-b-2 border-emerald-500">Pengeluaran</button>
-        <button id="catTabIn" onclick="setManageCatTab('in')" class="flex-1 pb-2 text-center text-xs font-bold text-gray-400 hover:text-white">Pemasukan</button>
+      <div class="flex border-b border-slate-200 dark:border-slate-800 mb-4">
+        <button id="catTabOut" onclick="setManageCatTab('out')" class="flex-1 pb-2.5 text-center text-xs font-bold text-blue-600 dark:text-sky-400 border-b-2 border-blue-600 dark:border-sky-400">Pengeluaran</button>
+        <button id="catTabIn" onclick="setManageCatTab('in')" class="flex-1 pb-2.5 text-center text-xs font-bold text-slate-400 hover:text-slate-700 dark:hover:text-white">Pemasukan</button>
       </div>
 
-      <div class="flex-1 overflow-y-auto space-y-3 no-scrollbar" id="categoriesManageList"></div>
-
-      <button onclick="openCategoryFormModal()" class="fixed bottom-6 right-8 bg-emerald-600 hover:bg-emerald-500 text-white p-3.5 rounded-2xl shadow-xl flex items-center justify-center">
-        <i data-lucide="plus" class="w-6 h-6"></i>
-      </button>
+      <div class="flex-1 overflow-y-auto space-y-2.5 no-scrollbar" id="categoriesManageList"></div>
     </div>
   </div>
 
   <!-- MODAL: FORM TAMBAH / EDIT KATEGORI -->
-  <div id="categoryFormModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
-    <div class="bg-[#141d18] w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-emerald-800/40 h-[92vh] overflow-y-auto">
+  <div id="categoryFormModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
+    <div class="bg-white dark:bg-mbank-darkCard w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-slate-200 dark:border-slate-800 h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
       <div class="flex justify-between items-center mb-2">
-        <button onclick="closeCategoryFormModal()" class="text-gray-400 hover:text-white">
-          <i data-lucide="arrow-left" class="w-6 h-6"></i>
+        <button onclick="closeCategoryFormModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-600 dark:text-slate-300">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
         </button>
-        <h3 id="catFormTitle" class="text-lg font-bold text-white">Tambah Kategori</h3>
-        <div class="w-6"></div>
+        <h3 id="catFormTitle" class="text-base font-extrabold text-slate-900 dark:text-white">Tambah Kategori</h3>
+        <div class="w-9"></div>
       </div>
 
       <input type="hidden" id="editingCatId" value="">
 
       <div class="flex flex-col items-center justify-center my-4">
-        <div id="catPreviewIconBg" class="w-20 h-20 rounded-full bg-rose-900/40 border-2 border-rose-500 flex items-center justify-center text-rose-500 mb-2">
-          <i id="catPreviewIcon" data-lucide="utensils" class="w-10 h-10"></i>
+        <div id="catPreviewIconBg" class="w-16 h-16 rounded-2xl border-2 flex items-center justify-center overflow-hidden mb-2">
+          <i id="catPreviewIcon" data-lucide="utensils" class="w-8 h-8"></i>
         </div>
-        <span id="catPreviewLabel" class="text-sm font-bold text-rose-500">Nama Kategori</span>
+        <span id="catPreviewLabel" class="text-xs font-bold">Nama Kategori</span>
+      </div>
+
+      <!-- UPLOAD GAMBAR IKON KATEGORI -->
+      <div class="mb-4 flex items-center justify-between bg-slate-50 dark:bg-mbank-darkSurface border border-dashed border-blue-400/60 dark:border-sky-500/40 rounded-2xl p-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 dark:bg-slate-800 text-blue-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <p id="catCustomImgLabel" class="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate">Gunakan Gambar Sendiri</p>
+            <p class="text-[10px] text-slate-400">Upload ikon PNG/JPG dari perangkat</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <input type="file" id="catImageInput" accept="image/*" class="hidden" onchange="handleCategoryImageUpload(event)">
+          <button type="button" onclick="document.getElementById('catImageInput').click()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">
+            Upload
+          </button>
+          <button type="button" id="btnRemoveCatImg" onclick="clearCategoryCustomImage()" class="p-1.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 hidden" title="Hapus Gambar">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
       </div>
 
       <div class="mb-4">
-        <label class="text-xs text-gray-400 mb-2 block font-medium">Tipe Kategori</label>
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-2 block">Tipe Kategori</label>
         <div class="grid grid-cols-2 gap-3">
-          <button type="button" id="catFormTypeOut" onclick="setCatFormType('out')" class="py-2.5 rounded-xl border border-rose-500 bg-rose-950/40 text-rose-400 font-bold text-xs">Pengeluaran</button>
-          <button type="button" id="catFormTypeIn" onclick="setCatFormType('in')" class="py-2.5 rounded-xl border border-emerald-900/40 bg-[#1a2620] text-gray-400 font-bold text-xs">Pemasukan</button>
+          <button type="button" id="catFormTypeOut" onclick="setCatFormType('out')" class="py-2.5 rounded-xl border font-bold text-xs">Pengeluaran</button>
+          <button type="button" id="catFormTypeIn" onclick="setCatFormType('in')" class="py-2.5 rounded-xl border font-bold text-xs">Pemasukan</button>
         </div>
       </div>
 
       <div class="mb-4">
-        <label class="text-xs text-gray-400 mb-1 block font-medium">Nama Kategori</label>
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1 block">Nama Kategori</label>
         <div class="relative">
-          <input type="text" id="catFormName" maxlength="20" oninput="updateCatPreview()" placeholder="Contoh: Ngopi" class="w-full bg-[#1d2b24] border border-emerald-900/40 rounded-xl p-3 text-xs text-white focus:outline-none pr-12">
-          <span id="catNameCounter" class="absolute right-3 top-3 text-[10px] text-gray-500">0/20</span>
+          <input type="text" id="catFormName" maxlength="20" oninput="updateCatPreview()" placeholder="Contoh: Kopi & Snack" class="w-full bg-slate-50 dark:bg-mbank-darkSurface border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 text-xs text-slate-800 dark:text-white focus:outline-none pr-12">
+          <span id="catNameCounter" class="absolute right-3.5 top-3.5 text-[10px] text-slate-400">0/20</span>
         </div>
       </div>
 
       <div class="mb-4">
-        <label class="text-xs text-gray-400 mb-2 block font-medium">Pilih Warna</label>
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-2 block">Pilih Warna</label>
         <div class="grid grid-cols-6 gap-3" id="catColorGrid"></div>
       </div>
 
       <div class="mb-6">
-        <label class="text-xs text-gray-400 mb-2 block font-medium">Pilih Ikon</label>
-        <div class="grid grid-cols-5 gap-2 max-h-48 overflow-y-auto no-scrollbar p-1" id="catIconGrid"></div>
+        <label class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-2 block">Pilih Ikon</label>
+        <div class="grid grid-cols-5 gap-2 max-h-44 overflow-y-auto no-scrollbar p-1" id="catIconGrid"></div>
       </div>
 
-      <button onclick="saveCategoryForm()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg">
+      <button onclick="saveCategoryForm()" class="w-full bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white font-bold py-3.5 rounded-2xl shadow-glow">
         Simpan Kategori
       </button>
     </div>
   </div>
 
   <!-- MODAL: SETTINGS & IMPORT/EXPORT PROJECT JSON -->
-  <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
-    <div class="bg-[#141d18] w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-emerald-800/40">
+  <div id="settingsModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex flex-col justify-end hidden">
+    <div class="bg-white dark:bg-mbank-darkCard w-full max-w-md mx-auto rounded-t-3xl p-5 border-t border-slate-200 dark:border-slate-800">
+      <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
       <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-bold text-white">Pengaturan & Data</h3>
-        <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-white">
-          <i data-lucide="x" class="w-6 h-6"></i>
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Pengaturan & Cadangan Data</h3>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-500 dark:text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="space-y-4">
-        <div class="bg-[#18221c] p-4 rounded-2xl border border-emerald-900/30">
-          <h4 class="text-xs font-bold text-white mb-1">Export Data (projects.json)</h4>
-          <p class="text-[11px] text-gray-400 mb-3">Unduh seluruh catatan transaksi dan data kantong ke file JSON di HP Anda.</p>
+      <div class="space-y-3.5">
+        <div class="bg-slate-50 dark:bg-mbank-darkSurface p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+          <h4 class="text-xs font-extrabold text-slate-800 dark:text-white mb-1">Export Data (projects.json)</h4>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Unduh seluruh catatan mutasi dan saldo kantong ke file JSON.</p>
           <div class="flex flex-col gap-2">
-            <button onclick="exportProjectsJson()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">
+            <button onclick="exportProjectsJson()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm">
               <i data-lucide="download" class="w-4 h-4"></i> Download projects.json
             </button>
-            <button onclick="copyDataToClipboard()" class="w-full bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 font-medium py-2 rounded-xl text-[11px] flex items-center justify-center gap-2">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks JSON (Cadangan)
+            <button onclick="copyDataToClipboard()" class="w-full bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-blue-600 dark:text-sky-400 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks JSON
             </button>
           </div>
         </div>
 
-        <div class="bg-[#18221c] p-4 rounded-2xl border border-emerald-900/30">
-          <h4 class="text-xs font-bold text-white mb-1">Import Data (projects.json)</h4>
-          <p class="text-[11px] text-gray-400 mb-3">Pilih dan masukkan file projects.json dari HP untuk memulihkan data.</p>
+        <div class="bg-slate-50 dark:bg-mbank-darkSurface p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+          <h4 class="text-xs font-extrabold text-slate-800 dark:text-white mb-1">Import Data (projects.json)</h4>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Pulihkan data transaksi dari file projects.json tersimpan.</p>
           <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" onchange="importProjectsJson(event)">
-          <button onclick="document.getElementById('importFileInput').click()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">
-            <i data-lucide="upload" class="w-4 h-4"></i> Import File projects.json
+          <button onclick="document.getElementById('importFileInput').click()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="upload" class="w-4 h-4"></i> Pilih File projects.json
           </button>
         </div>
 
-        <button onclick="clearAllData()" class="w-full bg-rose-900/40 hover:bg-rose-800/60 border border-rose-800/40 text-rose-300 font-bold py-2.5 rounded-xl text-xs">
-          Kosongkan Semua Data
+        <button onclick="clearAllData()" class="w-full bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 font-bold py-3 rounded-2xl text-xs">
+          Reset Semua Data
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM NOTIFICATION / CONFIRM DIALOG (PENGGANTI ALERT & CONFIRM) -->
+  <div id="customDialogModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[60] flex items-center justify-center p-5 hidden">
+    <div class="bg-white dark:bg-mbank-darkCard w-full max-w-xs rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl text-center">
+      <div id="dialogIconWrap" class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-950/70 text-blue-600 dark:text-sky-400 flex items-center justify-center mx-auto mb-3">
+        <i id="dialogIcon" data-lucide="info" class="w-6 h-6"></i>
+      </div>
+      <h4 id="dialogTitle" class="text-sm font-extrabold text-slate-900 dark:text-white mb-1">Informasi</h4>
+      <p id="dialogMessage" class="text-xs text-slate-500 dark:text-slate-400 mb-5 leading-relaxed"></p>
+      <div id="dialogButtons" class="flex gap-2.5"></div>
     </div>
   </div>
 
@@ -483,43 +599,60 @@
     ];
 
     const COLOR_LIST = [
-      '#ef4444', '#f87171', '#ec4899', '#f472b6', '#a855f7', '#c084fc',
-      '#6366f1', '#818cf8', '#3b82f6', '#60a5fa', '#06b6d4', '#38bdf8',
-      '#0d9488', '#2dd4bf', '#10b981', '#34d399', '#84cc16', '#a3e635',
-      '#eab308', '#facc15', '#f97316', '#fb923c', '#f43f5e', '#fb7185'
+      '#2563eb', '#0284c7', '#4f46e5', '#0d9488', '#10b981', '#84cc16',
+      '#eab308', '#f97316', '#ef4444', '#f43f5e', '#ec4899', '#a855f7',
+      '#3b82f6', '#38bdf8', '#818cf8', '#2dd4bf', '#34d399', '#a3e635',
+      '#facc15', '#fb923c', '#f87171', '#fb7185', '#f472b6', '#c084fc'
     ];
 
-    // CURRENT FILTERED PERIOD
-    let currentSelectedMonth = 9; // 0-based: 9 = Oktober
-    let currentSelectedYear = 2026;
+    // HELPER TANGGAL LOKAL (MENCEGAH PERGESERAN ZONA WAKTU UTC)
+    function parseLocalDate(dateStr) {
+      if (!dateStr) return new Date();
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      }
+      return new Date(dateStr);
+    }
 
-    // MONTH PICKER TEMP STATE
-    let pickerTempMonth = 9;
-    let pickerTempYear = 2026;
+    function toLocalYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
+    // STATE PERIODE AKTIF OTOMATIS MENGIKUTI BULAN & TAHUN HARI INI
+    const TODAY_NOW = new Date();
+    let currentSelectedMonth = TODAY_NOW.getMonth();
+    let currentSelectedYear = TODAY_NOW.getFullYear();
+    let pickerTempMonth = currentSelectedMonth;
+    let pickerTempYear = currentSelectedYear;
+
+    // DATA KANTONG & TRANSAKSI
     let wallets = JSON.parse(localStorage.getItem('catat_uang_wallets')) || [
       { id: 'bca', name: 'BCA', initialBalance: 0, category: 'Bank Umum', icon: 'building-2', color: 'bg-blue-600' },
-      { id: 'seabank', name: 'SeaBank', initialBalance: 0, category: 'Bank Digital', icon: 'landmark', color: 'bg-orange-600' },
-      { id: 'jago', name: 'Bank Jago', initialBalance: 0, category: 'Bank Digital', icon: 'landmark', color: 'bg-amber-500' },
-      { id: 'gopay', name: 'GoPay', initialBalance: 0, category: 'E-Wallet', icon: 'smartphone', color: 'bg-sky-500' },
-      { id: 'dana', name: 'DANA', initialBalance: 0, category: 'E-Wallet', icon: 'smartphone', color: 'bg-blue-500' },
+      { id: 'seabank', name: 'SeaBank', initialBalance: 0, category: 'Bank Digital', icon: 'landmark', color: 'bg-orange-500' },
+      { id: 'jago', name: 'Bank Jago', initialBalance: 0, category: 'Bank Digital', icon: 'landmark', color: 'bg-sky-500' },
+      { id: 'gopay', name: 'GoPay', initialBalance: 0, category: 'E-Wallet', icon: 'smartphone', color: 'bg-blue-500' },
+      { id: 'dana', name: 'DANA', initialBalance: 0, category: 'E-Wallet', icon: 'smartphone', color: 'bg-sky-600' },
       { id: 'shopeepay', name: 'ShopeePay', initialBalance: 0, category: 'E-Wallet', icon: 'smartphone', color: 'bg-orange-500' },
-      { id: 'cash', name: 'Cash', initialBalance: 0, category: 'Tunai', icon: 'wallet', color: 'bg-blue-600' }
+      { id: 'cash', name: 'Tunai', initialBalance: 0, category: 'Tunai', icon: 'wallet', color: 'bg-indigo-600' }
     ];
 
     let categoriesOut = JSON.parse(localStorage.getItem('catat_uang_cat_out')) || [
-      { id: 'makan', label: 'Makan dan Minum', icon: 'utensils', color: '#eab308' },
-      { id: 'transpor', label: 'Transportasi', icon: 'car', color: '#06b6d4' },
-      { id: 'belanja', label: 'Belanja', icon: 'shopping-bag', color: '#a855f7' },
-      { id: 'tagihan', label: 'Tagihan', icon: 'file-text', color: '#f87171' },
+      { id: 'makan', label: 'Makan & Minum', icon: 'utensils', color: '#f59e0b' },
+      { id: 'transpor', label: 'Transportasi', icon: 'car', color: '#0ea5e9' },
+      { id: 'belanja', label: 'Belanja', icon: 'shopping-bag', color: '#8b5cf6' },
+      { id: 'tagihan', label: 'Tagihan', icon: 'file-text', color: '#ef4444' },
       { id: 'kesehatan', label: 'Kesehatan', icon: 'pill', color: '#10b981' },
-      { id: 'pendidikan', label: 'Pendidikan', icon: 'book-open', color: '#f59e0b' }
+      { id: 'pendidikan', label: 'Pendidikan', icon: 'book-open', color: '#2563eb' }
     ];
 
     let categoriesIn = JSON.parse(localStorage.getItem('catat_uang_cat_in')) || [
       { id: 'gaji', label: 'Gaji', icon: 'coins', color: '#10b981' },
-      { id: 'transfer', label: 'Transfer / Mamah', icon: 'heart', color: '#ec4899' },
-      { id: 'bonus', label: 'Bonus / Gift', icon: 'gift', color: '#3b82f6' }
+      { id: 'transfer', label: 'Transfer Masuk', icon: 'arrow-down-left', color: '#2563eb' },
+      { id: 'bonus', label: 'Bonus / Hadiah', icon: 'gift', color: '#0ea5e9' }
     ];
 
     let transactions = JSON.parse(localStorage.getItem('catat_uang_tx')) || [];
@@ -531,12 +664,157 @@
     let selectedWalletFilter = 'all';
 
     let catFormSelectedIcon = 'utensils';
-    let catFormSelectedColor = '#ef4444';
+    let catFormSelectedColor = '#2563eb';
+    let catFormCustomImage = null;
     let catFormType = 'out';
     let activeManageCatTab = 'out';
+    let walletFormCustomImage = null;
+
+    // HELPER: KOMPRES GAMBAR UPLOAD AGAR RINGAN DI LOCALSTORAGE & JSON
+    function compressImageFile(file, maxSize = 128) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('File harus berupa gambar.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > height) {
+              if (width > maxSize) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              }
+            } else {
+              if (height > maxSize) {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/png', 0.85));
+          };
+          img.onerror = () => reject(new Error('Gagal memproses gambar.'));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // HELPER: RENDER IKON ATAU GAMBAR KUSTOM UNTUK KANTONG & KATEGORI
+    function renderWalletAvatar(w, sizeClass = 'w-8 h-8', iconSizeClass = 'w-4 h-4') {
+      if (w && w.customImage) {
+        return `<div class="${sizeClass} rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+          <img src="${w.customImage}" alt="${escapeHtml(w.name)}" class="w-full h-full object-cover">
+        </div>`;
+      }
+      return `<div class="${sizeClass} rounded-xl ${w.color || 'bg-blue-600'} flex items-center justify-center text-white shrink-0">
+        <i data-lucide="${w.icon || 'wallet'}" class="${iconSizeClass}"></i>
+      </div>`;
+    }
+
+    function renderCategoryAvatar(cat, sizeClass = 'w-3.5 h-3.5') {
+      if (cat && cat.customImage) {
+        return `<img src="${cat.customImage}" alt="${escapeHtml(cat.label)}" class="${sizeClass} rounded-md object-cover shrink-0">`;
+      }
+      return `<i data-lucide="${cat ? cat.icon : 'tag'}" class="${sizeClass} shrink-0" style="color: ${cat ? cat.color : '#2563eb'}"></i>`;
+    }
+
+    // INISIALISASI TEMA (LIGHT / DARK MODE)
+    function initTheme() {
+      const savedTheme = localStorage.getItem('mbank_theme') || 'dark';
+      const htmlEl = document.documentElement;
+      if (savedTheme === 'dark') {
+        htmlEl.classList.add('dark');
+      } else {
+        htmlEl.classList.remove('dark');
+      }
+      updateThemeIcon();
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      localStorage.setItem('mbank_theme', isDark ? 'dark' : 'light');
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const iconEl = document.getElementById('themeIcon');
+      if (iconEl) {
+        iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        lucide.createIcons();
+      }
+    }
+
+    // CUSTOM DIALOG (PENGGANTI ALERT & CONFIRM)
+    function showNotice(message, title = 'Informasi', isError = false) {
+      const modal = document.getElementById('customDialogModal');
+      const iconWrap = document.getElementById('dialogIconWrap');
+      const iconEl = document.getElementById('dialogIcon');
+      document.getElementById('dialogTitle').innerText = title;
+      document.getElementById('dialogMessage').innerText = message;
+
+      if (isError) {
+        iconWrap.className = 'w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-3';
+        iconEl.setAttribute('data-lucide', 'alert-circle');
+      } else {
+        iconWrap.className = 'w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-950/70 text-blue-600 dark:text-sky-400 flex items-center justify-center mx-auto mb-3';
+        iconEl.setAttribute('data-lucide', 'check-circle-2');
+      }
+
+      document.getElementById('dialogButtons').innerHTML = `
+        <button onclick="closeCustomDialog()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">
+          Mengerti
+        </button>
+      `;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function showConfirmDialog(message, onConfirm, title = 'Konfirmasi') {
+      const modal = document.getElementById('customDialogModal');
+      const iconWrap = document.getElementById('dialogIconWrap');
+      const iconEl = document.getElementById('dialogIcon');
+      document.getElementById('dialogTitle').innerText = title;
+      document.getElementById('dialogMessage').innerText = message;
+
+      iconWrap.className = 'w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-3';
+      iconEl.setAttribute('data-lucide', 'help-circle');
+
+      document.getElementById('dialogButtons').innerHTML = `
+        <button onclick="closeCustomDialog()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-mbank-darkSurface text-slate-600 dark:text-slate-300 font-bold text-xs">
+          Batal
+        </button>
+        <button id="confirmActionBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">
+          Ya, Lanjutkan
+        </button>
+      `;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+
+      document.getElementById('confirmActionBtn').onclick = function() {
+        closeCustomDialog();
+        onConfirm();
+      };
+    }
+
+    function closeCustomDialog() {
+      document.getElementById('customDialogModal').classList.add('hidden');
+    }
 
     window.onload = function() {
-      document.getElementById('inputDate').value = new Date().toISOString().split('T')[0];
+      initTheme();
+      document.getElementById('inputDate').value = toLocalYMD(new Date());
       updateFormattedDateDisplay();
       populateWalletOptions();
       updateHeaderMonthDisplay();
@@ -579,7 +857,7 @@
       MONTH_SHORT.forEach((m, idx) => {
         const isSelected = idx === pickerTempMonth;
         html += `
-          <button type="button" onclick="selectPickerMonth(${idx})" class="py-3 rounded-2xl text-xs font-semibold transition-all ${isSelected ? 'bg-emerald-600 text-white shadow-md' : 'bg-[#212d24] text-gray-300 hover:bg-[#28382d]'}">
+          <button type="button" onclick="selectPickerMonth(${idx})" class="py-2.5 rounded-xl text-xs font-bold transition-all ${isSelected ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25' : 'bg-slate-100 dark:bg-mbank-darkSurface text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800'}">
             ${m}
           </button>
         `;
@@ -619,17 +897,16 @@
       if (tab === 'beranda') {
         viewBeranda.classList.remove('hidden');
         viewTransaksi.classList.add('hidden');
-        navBeranda.className = 'flex flex-col items-center gap-1 text-emerald-500 w-1/2';
-        navTransaksi.className = 'flex flex-col items-center gap-1 text-gray-400 hover:text-white w-1/2';
+        navBeranda.className = 'flex flex-col items-center gap-1 text-blue-600 dark:text-sky-400 w-1/2 py-1 rounded-xl transition-colors';
+        navTransaksi.className = 'flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 w-1/2 py-1 rounded-xl transition-colors';
       } else {
         viewBeranda.classList.add('hidden');
         viewTransaksi.classList.remove('hidden');
-        navBeranda.className = 'flex flex-col items-center gap-1 text-gray-400 hover:text-white w-1/2';
-        navTransaksi.className = 'flex flex-col items-center gap-1 text-emerald-500 w-1/2';
+        navBeranda.className = 'flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 w-1/2 py-1 rounded-xl transition-colors';
+        navTransaksi.className = 'flex flex-col items-center gap-1 text-blue-600 dark:text-sky-400 w-1/2 py-1 rounded-xl transition-colors';
       }
     }
 
-    // UPDATE CALCULATED BALANCES (TRANSACTIONS ONLY SHOW CASH FLOW / HISTORY, WALLETS USE THEIR INITIAL/FIXED BALANCES)
     function updateCalculatedBalances() {
       let totalIn = 0;
       let totalOut = 0;
@@ -640,11 +917,10 @@
       });
 
       transactions.forEach(tx => {
-        const txDate = new Date(tx.date);
+        const txDate = parseLocalDate(tx.date);
         const txMonth = txDate.getMonth();
         const txYear = txDate.getFullYear();
 
-        // Cash flow totals for SELECTED MONTH ONLY (does not modify wallet balances)
         if (txMonth === currentSelectedMonth && txYear === currentSelectedYear) {
           if (tx.type === 'in') {
             totalIn += Number(tx.amount);
@@ -663,6 +939,7 @@
 
       saveAllToLocalStorage();
       renderWallets(walletBalances, grandTotal);
+      renderRecentPreview();
     }
 
     function saveAllToLocalStorage() {
@@ -675,17 +952,16 @@
     function renderWallets(balances = {}, grandTotal = 0) {
       const container = document.getElementById('walletsContainer');
       let html = `
-        <div onclick="filterByWallet('all')" class="min-w-[130px] bg-gradient-to-br from-emerald-600 to-emerald-800 p-3.5 rounded-2xl cursor-pointer border ${selectedWalletFilter === 'all' ? 'border-emerald-300 ring-2 ring-emerald-400/50' : 'border-transparent'} relative flex flex-col justify-between h-28">
+        <div onclick="filterByWallet('all')" class="min-w-[140px] bg-gradient-to-br from-blue-600 to-sky-600 p-3.5 rounded-2xl cursor-pointer border-2 ${selectedWalletFilter === 'all' ? 'border-sky-300 shadow-md shadow-blue-500/20' : 'border-transparent'} relative flex flex-col justify-between h-28 text-white transition-all">
           <div class="flex items-center justify-between">
-            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white">
+            <div class="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white">
               <i data-lucide="layers" class="w-4 h-4"></i>
             </div>
-            ${selectedWalletFilter === 'all' ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-200"></i>' : ''}
+            ${selectedWalletFilter === 'all' ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-sky-200"></i>' : ''}
           </div>
           <div>
-            <p class="text-xs font-semibold text-emerald-100">Semua</p>
-            <p class="text-[10px] text-emerald-200/80">Total Saldo</p>
-            <p class="text-xs font-bold text-white mt-0.5">${isBalanceHidden ? 'Rp •••' : formatRupiah(grandTotal)}</p>
+            <p class="text-[11px] font-bold text-blue-100">Semua Rekening</p>
+            <p class="text-xs font-extrabold text-white mt-0.5 truncate">${isBalanceHidden ? 'Rp •••' : formatRupiah(grandTotal)}</p>
           </div>
         </div>
       `;
@@ -694,17 +970,14 @@
         const bal = balances[w.id] || 0;
         const isSelected = selectedWalletFilter === w.id;
         html += `
-          <div onclick="filterByWallet('${w.id}')" class="min-w-[125px] bg-[#18221c] p-3.5 rounded-2xl cursor-pointer border ${isSelected ? 'border-emerald-500 ring-2 ring-emerald-500/30' : 'border-emerald-900/30'} flex flex-col justify-between h-28">
-            <div class="flex items-center justify-between">
-              <div class="w-7 h-7 rounded-full ${w.color} flex items-center justify-center text-white">
-                <i data-lucide="${w.icon}" class="w-4 h-4"></i>
-              </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 font-medium">${w.category}</span>
+          <div onclick="filterByWallet('${w.id}')" class="min-w-[140px] bg-white dark:bg-mbank-darkCard p-3.5 rounded-2xl cursor-pointer border-2 ${isSelected ? 'border-blue-600 dark:border-sky-400 shadow-md' : 'border-slate-200/80 dark:border-slate-800'} flex flex-col justify-between h-28 shadow-soft transition-all">
+            <div class="flex items-center justify-between gap-1">
+              ${renderWalletAvatar(w, 'w-8 h-8', 'w-4 h-4')}
+              <span class="text-[9px] px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-mbank-darkSurface text-slate-500 dark:text-slate-400 font-bold truncate">${w.category}</span>
             </div>
             <div>
-              <p class="text-xs font-semibold text-gray-200 truncate">${w.name}</p>
-              <p class="text-[10px] text-gray-400">Saldo</p>
-              <p class="text-xs font-bold ${bal < 0 ? 'text-rose-400' : 'text-emerald-400'} mt-0.5">${isBalanceHidden ? 'Rp •••' : formatRupiah(bal)}</p>
+              <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">${w.name}</p>
+              <p class="text-xs font-extrabold ${bal < 0 ? 'text-rose-500' : 'text-blue-600 dark:text-sky-400'} mt-0.5 truncate">${isBalanceHidden ? 'Rp •••' : formatRupiah(bal)}</p>
             </div>
           </div>
         `;
@@ -714,13 +987,88 @@
       lucide.createIcons();
     }
 
-    // RENDER TRANSACTIONS FILTERED BY SELECTED MONTH & YEAR
+    function renderRecentPreview() {
+      const container = document.getElementById('recentPreviewContainer');
+      const filtered = transactions.filter(tx => {
+        const txDate = parseLocalDate(tx.date);
+        const matchMonth = txDate.getMonth() === currentSelectedMonth && txDate.getFullYear() === currentSelectedYear;
+        const matchWallet = selectedWalletFilter === 'all' || tx.walletId === selectedWalletFilter;
+        return matchMonth && matchWallet;
+      }).sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date)).slice(0, 4);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-mbank-darkCard rounded-2xl p-6 text-center border border-slate-200/70 dark:border-slate-800/80 shadow-soft">
+            <div class="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-mbank-darkSurface text-blue-500 dark:text-sky-400 flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="receipt" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-bold text-slate-700 dark:text-slate-300">Belum ada mutasi bulan ini</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tekan tombol Catat untuk menambah transaksi</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(tx => buildTransactionCardHtml(tx, false)).join('');
+      lucide.createIcons();
+    }
+
+    function buildTransactionCardHtml(tx, showActions = true) {
+      const walletObj = wallets.find(w => w.id === tx.walletId) || { name: 'Rekening' };
+      const allCats = [...categoriesOut, ...categoriesIn];
+      const catObj = allCats.find(c => c.label === tx.category);
+      const isOut = tx.type === 'out';
+
+      const txLeadingVisual = (catObj && catObj.customImage)
+        ? `<div class="w-10 h-10 rounded-2xl bg-white dark:bg-mbank-darkSurface border border-slate-200/80 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+            <img src="${catObj.customImage}" alt="${escapeHtml(tx.category)}" class="w-full h-full object-cover">
+          </div>`
+        : `<div class="w-10 h-10 rounded-2xl ${isOut ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-900/40' : 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-sky-400 border border-blue-200/70 dark:border-blue-900/40'} flex items-center justify-center shrink-0">
+            <i data-lucide="${catObj ? catObj.icon : (isOut ? 'arrow-up-right' : 'arrow-down-left')}" class="w-5 h-5"></i>
+          </div>`;
+
+      const walletMiniIcon = walletObj.customImage
+        ? `<img src="${walletObj.customImage}" alt="${escapeHtml(walletObj.name)}" class="w-3 h-3 rounded-sm object-cover">`
+        : `<i data-lucide="credit-card" class="w-2.5 h-2.5"></i>`;
+
+      return `
+        <div class="bg-white dark:bg-mbank-darkCard p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 shadow-soft flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            ${txLeadingVisual}
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(tx.title)}</p>
+              <p class="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5 truncate">
+                <span class="font-semibold text-slate-500 dark:text-slate-300">${tx.category}</span> • <span>${formatFullDateWithMonth(tx.date)}</span>
+              </p>
+              <span class="inline-flex items-center gap-1 text-[10px] text-blue-600 dark:text-sky-400 font-bold mt-1 bg-blue-50/80 dark:bg-mbank-darkSurface px-2 py-0.5 rounded-md">
+                ${walletMiniIcon} ${walletObj.name}
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-right">
+              <span class="text-xs font-extrabold ${isOut ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
+                ${isOut ? '-' : '+'}${formatRupiah(tx.amount)}
+              </span>
+            </div>
+            ${showActions ? `
+              <div class="flex flex-col gap-1 text-slate-400 pl-1 border-l border-slate-100 dark:border-slate-800">
+                <button onclick="openEditModal(${tx.id})" class="p-1 hover:text-blue-600 dark:hover:text-sky-400"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button onclick="deleteTransaction(${tx.id})" class="p-1 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
     function renderTransactions() {
       const container = document.getElementById('transactionListContainer');
       const searchKeyword = document.getElementById('searchInput').value.toLowerCase();
 
       let filtered = transactions.filter(tx => {
-        const txDate = new Date(tx.date);
+        const txDate = parseLocalDate(tx.date);
         const matchMonth = txDate.getMonth() === currentSelectedMonth && txDate.getFullYear() === currentSelectedYear;
         const matchType = activeFilterType === 'all' || tx.type === activeFilterType;
         const matchWallet = selectedWalletFilter === 'all' || tx.walletId === selectedWalletFilter;
@@ -730,60 +1078,39 @@
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-12 text-gray-500">
-            <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
-            <p class="text-xs">Tidak ada transaksi di ${MONTH_NAMES[currentSelectedMonth]} ${currentSelectedYear}</p>
+          <div class="bg-white dark:bg-mbank-darkCard rounded-2xl text-center py-12 px-4 text-slate-400 border border-slate-200/70 dark:border-slate-800 shadow-soft">
+            <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 text-blue-500/50"></i>
+            <p class="text-xs font-bold text-slate-600 dark:text-slate-300">Tidak ada mutasi transaksi</p>
+            <p class="text-[11px] mt-0.5">Periode ${MONTH_NAMES[currentSelectedMonth]} ${currentSelectedYear}</p>
           </div>
         `;
         lucide.createIcons();
         return;
       }
 
-      let html = '';
-      filtered.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(tx => {
-        const walletObj = wallets.find(w => w.id === tx.walletId) || { name: 'Unknown' };
-        const isOut = tx.type === 'out';
-
-        html += `
-          <div class="bg-[#16201a] p-3.5 rounded-2xl border border-emerald-900/20 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl ${isOut ? 'bg-rose-950/60 text-rose-400 border border-rose-900/40' : 'bg-emerald-950/60 text-emerald-400 border border-emerald-900/40'} flex items-center justify-center">
-                <i data-lucide="${isOut ? 'arrow-up-right' : 'arrow-down-left'}" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <p class="text-xs font-bold text-gray-100">${escapeHtml(tx.title)}</p>
-                <p class="text-[10px] text-gray-400 flex items-center gap-1.5 mt-0.5">
-                  <span>${tx.category}</span> • <span>${formatFullDateWithMonth(tx.date)}</span>
-                </p>
-                <p class="text-[10px] text-emerald-500/80 font-medium flex items-center gap-1 mt-0.5">
-                  <i data-lucide="wallet" class="w-3 h-3"></i> ${walletObj.name}
-                </p>
-              </div>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="text-right">
-                <span class="text-xs font-extrabold ${isOut ? 'text-rose-400' : 'text-emerald-400'}">
-                  ${isOut ? '-' : '+'}${formatRupiah(tx.amount)}
-                </span>
-              </div>
-              <div class="flex gap-1 text-gray-500">
-                <button onclick="openEditModal(${tx.id})" class="p-1 hover:text-emerald-400"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                <button onclick="deleteTransaction(${tx.id})" class="p-1 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-              </div>
-            </div>
-          </div>
-        `;
-      });
-
-      container.innerHTML = html;
+      container.innerHTML = filtered
+        .sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date))
+        .map(tx => buildTransactionCardHtml(tx, true))
+        .join('');
       lucide.createIcons();
     }
 
     function openAddModal() {
       document.getElementById('editingTxId').value = '';
-      document.getElementById('txModalTitle').innerText = 'Tambah Transaksi';
+      document.getElementById('txModalTitle').innerText = 'Catat Transaksi';
       document.getElementById('inputAmount').value = '';
       document.getElementById('inputTitle').value = '';
+
+      // Sinkronkan tanggal input dengan bulan/tahun yang sedang dipilih
+      const now = new Date();
+      if (currentSelectedMonth === now.getMonth() && currentSelectedYear === now.getFullYear()) {
+        document.getElementById('inputDate').value = toLocalYMD(now);
+      } else {
+        const maxDayInMonth = new Date(currentSelectedYear, currentSelectedMonth + 1, 0).getDate();
+        const syncedDay = Math.min(now.getDate(), maxDayInMonth);
+        document.getElementById('inputDate').value = toLocalYMD(new Date(currentSelectedYear, currentSelectedMonth, syncedDay));
+      }
+
       document.getElementById('transactionModal').classList.remove('hidden');
       setTxType('out');
       updateFormattedDateDisplay();
@@ -794,7 +1121,7 @@
       if (!tx) return;
 
       document.getElementById('editingTxId').value = tx.id;
-      document.getElementById('txModalTitle').innerText = 'Edit Transaksi';
+      document.getElementById('txModalTitle').innerText = 'Ubah Transaksi';
       document.getElementById('inputAmount').value = tx.amount;
       document.getElementById('inputTitle').value = tx.title;
       document.getElementById('inputWallet').value = tx.walletId;
@@ -802,6 +1129,7 @@
 
       setTxType(tx.type);
       selectedCategory = tx.category;
+      renderCategorySelection();
       updateFormattedDateDisplay();
 
       document.getElementById('transactionModal').classList.remove('hidden');
@@ -812,11 +1140,11 @@
     }
 
     function deleteTransaction(txId) {
-      if (confirm('Yakin ingin menghapus transaksi ini?')) {
+      showConfirmDialog('Hapus catatan mutasi transaksi ini secara permanen?', () => {
         transactions = transactions.filter(t => t.id !== txId);
         updateCalculatedBalances();
         renderTransactions();
-      }
+      }, 'Hapus Transaksi');
     }
 
     function setTxType(type) {
@@ -826,15 +1154,19 @@
       const amountPrefix = document.getElementById('amountPrefix');
 
       if (type === 'out') {
-        btnOut.className = 'px-3 py-1 rounded-md bg-rose-600 text-white font-medium';
-        btnIn.className = 'px-3 py-1 rounded-md text-gray-400 font-medium';
-        amountPrefix.className = 'text-2xl font-bold text-rose-500';
+        btnOut.className = 'px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold transition-all';
+        btnIn.className = 'px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 font-bold transition-all';
+        amountPrefix.className = 'text-2xl font-extrabold text-rose-500';
       } else {
-        btnIn.className = 'px-3 py-1 rounded-md bg-emerald-600 text-white font-medium';
-        btnOut.className = 'px-3 py-1 rounded-md text-gray-400 font-medium';
-        amountPrefix.className = 'text-2xl font-bold text-emerald-500';
+        btnIn.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold transition-all';
+        btnOut.className = 'px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 font-bold transition-all';
+        amountPrefix.className = 'text-2xl font-extrabold text-blue-600 dark:text-sky-400';
       }
 
+      const cats = selectedTxType === 'out' ? categoriesOut : categoriesIn;
+      if (cats.length > 0 && !cats.some(c => c.label === selectedCategory)) {
+        selectedCategory = cats[0].label;
+      }
       renderCategorySelection();
     }
 
@@ -847,8 +1179,8 @@
       cats.forEach((c) => {
         const isSel = selectedCategory === c.label;
         html += `
-          <button type="button" onclick="selectCategory('${c.label}', this)" class="cat-btn flex items-center gap-1.5 p-2 rounded-xl border text-[11px] font-medium transition-colors ${isSel ? 'bg-emerald-950 border-emerald-500 text-emerald-300' : 'bg-[#1a2620] border-emerald-900/30 text-gray-300 hover:border-emerald-700'}">
-            <i data-lucide="${c.icon}" class="w-3.5 h-3.5" style="color: ${c.color || '#10b981'}"></i>
+          <button type="button" onclick="selectCategory('${c.label}', this)" class="cat-btn flex items-center gap-1.5 p-2.5 rounded-xl border text-[11px] font-bold transition-all ${isSel ? 'bg-blue-50 dark:bg-blue-950/70 border-blue-600 dark:border-sky-400 text-blue-700 dark:text-sky-300' : 'bg-slate-50 dark:bg-mbank-darkSurface border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-400'}">
+            ${renderCategoryAvatar(c, 'w-4 h-4')}
             <span class="truncate">${c.label}</span>
           </button>
         `;
@@ -860,10 +1192,7 @@
 
     function selectCategory(label, btnElement) {
       selectedCategory = label;
-      document.querySelectorAll('.cat-btn').forEach(b => {
-        b.className = 'cat-btn flex items-center gap-1.5 p-2 rounded-xl border text-[11px] font-medium transition-colors bg-[#1a2620] border-emerald-900/30 text-gray-300 hover:border-emerald-700';
-      });
-      btnElement.className = 'cat-btn flex items-center gap-1.5 p-2 rounded-xl border text-[11px] font-medium transition-colors bg-emerald-950 border-emerald-500 text-emerald-300';
+      renderCategorySelection();
     }
 
     function populateWalletOptions() {
@@ -879,12 +1208,12 @@
       const date = document.getElementById('inputDate').value;
 
       if (!amount || amount <= 0) {
-        alert('Mohon masukkan nominal yang valid.');
+        showNotice('Mohon masukkan nominal transaksi yang valid.', 'Nominal Kosong', true);
         return;
       }
 
       if (!walletId) {
-        alert('Mohon pilih kantong terlebih dahulu.');
+        showNotice('Mohon pilih rekening atau kantong terlebih dahulu.', 'Rekening Kosong', true);
         return;
       }
 
@@ -909,10 +1238,16 @@
           title: title,
           category: selectedCategory,
           walletId: walletId,
-          date: date || new Date().toISOString().split('T')[0]
+          date: date || toLocalYMD(new Date())
         };
         transactions.unshift(newTx);
       }
+
+      // Otomatis pindah tampilan ke bulan & tahun sesuai tanggal transaksi yang disimpan
+      const savedDate = parseLocalDate(date || toLocalYMD(new Date()));
+      currentSelectedMonth = savedDate.getMonth();
+      currentSelectedYear = savedDate.getFullYear();
+      updateHeaderMonthDisplay();
 
       updateCalculatedBalances();
       renderTransactions();
@@ -933,19 +1268,17 @@
       let html = '';
       wallets.forEach(w => {
         html += `
-          <div class="bg-[#18221c] p-3.5 rounded-xl border border-emerald-900/30 flex items-center justify-between">
+          <div class="bg-slate-50 dark:bg-mbank-darkSurface p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-full ${w.color} flex items-center justify-center text-white">
-                <i data-lucide="${w.icon}" class="w-4.5 h-4.5"></i>
-              </div>
+              ${renderWalletAvatar(w, 'w-10 h-10', 'w-4 h-4')}
               <div>
-                <p class="text-xs font-bold text-white">${w.name}</p>
-                <p class="text-[10px] text-emerald-400 font-semibold">Saldo: ${formatRupiah(w.initialBalance || 0)}</p>
+                <p class="text-xs font-extrabold text-slate-800 dark:text-white">${w.name}</p>
+                <p class="text-[11px] text-blue-600 dark:text-sky-400 font-bold">Saldo: ${formatRupiah(w.initialBalance || 0)}</p>
               </div>
             </div>
-            <div class="flex gap-2">
-              <button onclick="openWalletFormModal('${w.id}')" class="p-1.5 text-emerald-400 hover:bg-emerald-950 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-              <button onclick="deleteWallet('${w.id}')" class="p-1.5 text-rose-400 hover:bg-rose-950 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            <div class="flex gap-1.5">
+              <button onclick="openWalletFormModal('${w.id}')" class="p-2 text-blue-600 dark:text-sky-400 hover:bg-blue-100 dark:hover:bg-slate-800 rounded-xl"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+              <button onclick="deleteWallet('${w.id}')" class="p-2 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/50 rounded-xl"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           </div>
         `;
@@ -954,23 +1287,59 @@
       lucide.createIcons();
     }
 
+    function updateWalletImagePreviewUI() {
+      const previewEl = document.getElementById('walletCustomImgPreview');
+      const labelEl = document.getElementById('walletCustomImgLabel');
+      const removeBtn = document.getElementById('btnRemoveWalletImg');
+      if (walletFormCustomImage) {
+        previewEl.innerHTML = `<img src="${walletFormCustomImage}" alt="Preview" class="w-full h-full object-cover">`;
+        labelEl.innerText = 'Gambar Kustom Terpasang';
+        removeBtn.classList.remove('hidden');
+      } else {
+        previewEl.innerHTML = `<i data-lucide="image" class="w-4 h-4 text-blue-600 dark:text-sky-400"></i>`;
+        labelEl.innerText = 'Upload Logo / Gambar';
+        removeBtn.classList.add('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    async function handleWalletImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        walletFormCustomImage = await compressImageFile(file, 128);
+        updateWalletImagePreviewUI();
+      } catch (err) {
+        showNotice(err.message, 'Gagal Upload Gambar', true);
+      }
+      event.target.value = '';
+    }
+
+    function clearWalletCustomImage() {
+      walletFormCustomImage = null;
+      updateWalletImagePreviewUI();
+    }
+
     function openWalletFormModal(walletId = null) {
       if (walletId) {
         const w = wallets.find(item => item.id === walletId);
         if (!w) return;
         document.getElementById('editingWalletId').value = w.id;
-        document.getElementById('walletFormTitle').innerText = 'Edit Kantong';
+        document.getElementById('walletFormTitle').innerText = 'Edit Rekening / Kantong';
         document.getElementById('walletFormName').value = w.name;
         document.getElementById('walletFormInitialBalance').value = w.initialBalance || 0;
         document.getElementById('walletFormCategory').value = w.category;
         document.getElementById('walletFormIcon').value = w.icon;
         document.getElementById('walletFormColor').value = w.color;
+        walletFormCustomImage = w.customImage || null;
       } else {
         document.getElementById('editingWalletId').value = '';
-        document.getElementById('walletFormTitle').innerText = 'Tambah Kantong';
+        document.getElementById('walletFormTitle').innerText = 'Tambah Rekening / Kantong';
         document.getElementById('walletFormName').value = '';
         document.getElementById('walletFormInitialBalance').value = '0';
+        walletFormCustomImage = null;
       }
+      updateWalletImagePreviewUI();
       document.getElementById('walletFormModal').classList.remove('hidden');
     }
 
@@ -987,34 +1356,35 @@
       const color = document.getElementById('walletFormColor').value;
 
       if (!name) {
-        alert('Masukkan nama kantong.');
+        showNotice('Silakan isi nama rekening atau kantong terlebih dahulu.', 'Nama Kosong', true);
         return;
       }
 
       if (editingId) {
         const idx = wallets.findIndex(w => w.id === editingId);
         if (idx !== -1) {
-          wallets[idx] = { id: editingId, name, initialBalance, category, icon, color };
+          wallets[idx] = { id: editingId, name, initialBalance, category, icon, color, customImage: walletFormCustomImage };
         }
       } else {
-        wallets.push({ id: 'w_' + Date.now(), name, initialBalance, category, icon, color });
+        wallets.push({ id: 'w_' + Date.now(), name, initialBalance, category, icon, color, customImage: walletFormCustomImage });
       }
 
       populateWalletOptions();
       updateCalculatedBalances();
+      renderTransactions();
       renderWalletsManageList();
       closeWalletFormModal();
     }
 
     function deleteWallet(walletId) {
-      if (confirm('Menghapus kantong juga akan menghapus transaksi terkait. Lanjutkan?')) {
+      showConfirmDialog('Menghapus rekening ini juga akan menghapus seluruh riwayat transaksi di dalamnya. Lanjutkan?', () => {
         wallets = wallets.filter(w => w.id !== walletId);
         transactions = transactions.filter(t => t.walletId !== walletId);
         populateWalletOptions();
         updateCalculatedBalances();
         renderTransactions();
         renderWalletsManageList();
-      }
+      }, 'Hapus Rekening');
     }
 
     function openManageCategoriesModal() {
@@ -1032,11 +1402,11 @@
       const tabIn = document.getElementById('catTabIn');
 
       if (tab === 'out') {
-        tabOut.className = 'flex-1 pb-2 text-center text-xs font-bold text-emerald-400 border-b-2 border-emerald-500';
-        tabIn.className = 'flex-1 pb-2 text-center text-xs font-bold text-gray-400 hover:text-white';
+        tabOut.className = 'flex-1 pb-2.5 text-center text-xs font-bold text-blue-600 dark:text-sky-400 border-b-2 border-blue-600 dark:border-sky-400';
+        tabIn.className = 'flex-1 pb-2.5 text-center text-xs font-bold text-slate-400 hover:text-slate-700 dark:hover:text-white';
       } else {
-        tabIn.className = 'flex-1 pb-2 text-center text-xs font-bold text-emerald-400 border-b-2 border-emerald-500';
-        tabOut.className = 'flex-1 pb-2 text-center text-xs font-bold text-gray-400 hover:text-white';
+        tabIn.className = 'flex-1 pb-2.5 text-center text-xs font-bold text-blue-600 dark:text-sky-400 border-b-2 border-blue-600 dark:border-sky-400';
+        tabOut.className = 'flex-1 pb-2.5 text-center text-xs font-bold text-slate-400 hover:text-slate-700 dark:hover:text-white';
       }
 
       renderCategoriesManageList();
@@ -1048,20 +1418,24 @@
 
       let html = '';
       cats.forEach(c => {
+        const iconDisplay = c.customImage
+          ? `<img src="${c.customImage}" alt="${escapeHtml(c.label)}" class="w-full h-full object-cover">`
+          : `<i data-lucide="${c.icon}" class="w-5 h-5"></i>`;
+
         html += `
-          <div class="bg-[#18221c] p-3.5 rounded-2xl border border-emerald-900/30 flex items-center justify-between">
+          <div class="bg-slate-50 dark:bg-mbank-darkSurface p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-black/30 flex items-center justify-center" style="color: ${c.color || '#10b981'}">
-                <i data-lucide="${c.icon}" class="w-5 h-5"></i>
+              <div class="w-10 h-10 rounded-xl bg-white dark:bg-mbank-darkCard border border-slate-200/70 dark:border-slate-700 flex items-center justify-center overflow-hidden" style="color: ${c.color || '#2563eb'}">
+                ${iconDisplay}
               </div>
               <div>
-                <p class="text-xs font-bold text-white">${c.label}</p>
-                <p class="text-[10px] text-gray-500">Kategori Default</p>
+                <p class="text-xs font-extrabold text-slate-800 dark:text-white">${c.label}</p>
+                <p class="text-[10px] text-slate-400">${c.customImage ? 'Gambar Kustom' : 'Kategori Aktif'}</p>
               </div>
             </div>
-            <div class="flex gap-2">
-              <button onclick="openCategoryFormModal('${c.id}')" class="p-1.5 text-emerald-400"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-              <button onclick="deleteCategory('${c.id}')" class="p-1.5 text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            <div class="flex gap-1.5">
+              <button onclick="openCategoryFormModal('${c.id}')" class="p-2 text-blue-600 dark:text-sky-400"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+              <button onclick="deleteCategory('${c.id}')" class="p-2 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           </div>
         `;
@@ -1069,6 +1443,23 @@
 
       container.innerHTML = html;
       lucide.createIcons();
+    }
+
+    async function handleCategoryImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        catFormCustomImage = await compressImageFile(file, 128);
+        updateCatPreview();
+      } catch (err) {
+        showNotice(err.message, 'Gagal Upload Gambar', true);
+      }
+      event.target.value = '';
+    }
+
+    function clearCategoryCustomImage() {
+      catFormCustomImage = null;
+      updateCatPreview();
     }
 
     function openCategoryFormModal(catId = null) {
@@ -1083,7 +1474,8 @@
           document.getElementById('catFormTitle').innerText = 'Edit Kategori';
           document.getElementById('catFormName').value = c.label;
           catFormSelectedIcon = c.icon;
-          catFormSelectedColor = c.color || '#ef4444';
+          catFormSelectedColor = c.color || '#2563eb';
+          catFormCustomImage = c.customImage || null;
           catFormType = activeManageCatTab;
         }
       } else {
@@ -1091,7 +1483,8 @@
         document.getElementById('catFormTitle').innerText = 'Tambah Kategori';
         document.getElementById('catFormName').value = '';
         catFormSelectedIcon = 'utensils';
-        catFormSelectedColor = '#ef4444';
+        catFormSelectedColor = '#2563eb';
+        catFormCustomImage = null;
         catFormType = activeManageCatTab;
       }
 
@@ -1110,11 +1503,11 @@
       const btnIn = document.getElementById('catFormTypeIn');
 
       if (type === 'out') {
-        btnOut.className = 'py-2.5 rounded-xl border border-rose-500 bg-rose-950/40 text-rose-400 font-bold text-xs';
-        btnIn.className = 'py-2.5 rounded-xl border border-emerald-900/40 bg-[#1a2620] text-gray-400 font-bold text-xs';
+        btnOut.className = 'py-2.5 rounded-xl border border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-bold text-xs';
+        btnIn.className = 'py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-mbank-darkSurface text-slate-500 dark:text-slate-400 font-bold text-xs';
       } else {
-        btnIn.className = 'py-2.5 rounded-xl border border-emerald-500 bg-emerald-950/40 text-emerald-400 font-bold text-xs';
-        btnOut.className = 'py-2.5 rounded-xl border border-emerald-900/40 bg-[#1a2620] text-gray-400 font-bold text-xs';
+        btnIn.className = 'py-2.5 rounded-xl border border-blue-600 dark:border-sky-400 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-sky-400 font-bold text-xs';
+        btnOut.className = 'py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-mbank-darkSurface text-slate-500 dark:text-slate-400 font-bold text-xs';
       }
       updateCatPreview();
     }
@@ -1124,13 +1517,23 @@
       document.getElementById('catNameCounter').innerText = `${name.length}/20`;
 
       const previewBg = document.getElementById('catPreviewIconBg');
-      const previewIcon = document.getElementById('catPreviewIcon');
       const previewLabel = document.getElementById('catPreviewLabel');
+      const imgLabel = document.getElementById('catCustomImgLabel');
+      const removeBtn = document.getElementById('btnRemoveCatImg');
 
       previewBg.style.borderColor = catFormSelectedColor;
-      previewBg.style.backgroundColor = catFormSelectedColor + '20';
-      previewIcon.style.color = catFormSelectedColor;
-      previewIcon.setAttribute('data-lucide', catFormSelectedIcon);
+      previewBg.style.backgroundColor = catFormSelectedColor + '18';
+
+      if (catFormCustomImage) {
+        previewBg.innerHTML = `<img src="${catFormCustomImage}" alt="Preview" class="w-full h-full object-cover">`;
+        imgLabel.innerText = 'Gambar Kustom Terpasang';
+        removeBtn.classList.remove('hidden');
+      } else {
+        previewBg.innerHTML = `<i id="catPreviewIcon" data-lucide="${catFormSelectedIcon}" class="w-8 h-8" style="color: ${catFormSelectedColor}"></i>`;
+        imgLabel.innerText = 'Gunakan Gambar Sendiri';
+        removeBtn.classList.add('hidden');
+      }
+
       previewLabel.style.color = catFormSelectedColor;
       previewLabel.innerText = name;
 
@@ -1140,7 +1543,7 @@
     function renderCatColorGrid() {
       const grid = document.getElementById('catColorGrid');
       grid.innerHTML = COLOR_LIST.map(color => `
-        <button type="button" onclick="selectCatColor('${color}')" class="w-8 h-8 rounded-full flex items-center justify-center border-2 transition-transform hover:scale-110" style="background-color: ${color}; border-color: ${catFormSelectedColor === color ? '#ffffff' : 'transparent'}"></button>
+        <button type="button" onclick="selectCatColor('${color}')" class="w-8 h-8 rounded-full flex items-center justify-center border-2 transition-transform hover:scale-110" style="background-color: ${color}; border-color: ${catFormSelectedColor === color ? '#38bdf8' : 'transparent'}"></button>
       `).join('');
     }
 
@@ -1153,7 +1556,7 @@
     function renderCatIconGrid() {
       const grid = document.getElementById('catIconGrid');
       grid.innerHTML = ICON_LIST.map(icon => `
-        <button type="button" onclick="selectCatIcon('${icon}')" class="p-2.5 rounded-xl bg-[#1d2b24] border ${catFormSelectedIcon === icon ? 'border-emerald-400 text-emerald-300' : 'border-emerald-900/30 text-gray-400'} hover:border-emerald-500 flex items-center justify-center">
+        <button type="button" onclick="selectCatIcon('${icon}')" class="p-2.5 rounded-xl bg-slate-50 dark:bg-mbank-darkSurface border ${catFormSelectedIcon === icon ? 'border-blue-600 dark:border-sky-400 text-blue-600 dark:text-sky-400' : 'border-slate-200 dark:border-slate-800 text-slate-400'} hover:border-blue-500 flex items-center justify-center">
           <i data-lucide="${icon}" class="w-5 h-5"></i>
         </button>
       `).join('');
@@ -1162,6 +1565,7 @@
 
     function selectCatIcon(icon) {
       catFormSelectedIcon = icon;
+      catFormCustomImage = null;
       renderCatIconGrid();
       updateCatPreview();
     }
@@ -1171,7 +1575,7 @@
       const name = document.getElementById('catFormName').value.trim();
 
       if (!name) {
-        alert('Masukkan nama kategori.');
+        showNotice('Silakan isi nama kategori terlebih dahulu.', 'Nama Kosong', true);
         return;
       }
 
@@ -1180,20 +1584,22 @@
       if (editingId) {
         const idx = list.findIndex(c => c.id === editingId);
         if (idx !== -1) {
-          list[idx] = { ...list[idx], label: name, icon: catFormSelectedIcon, color: catFormSelectedColor };
+          list[idx] = { ...list[idx], label: name, icon: catFormSelectedIcon, color: catFormSelectedColor, customImage: catFormCustomImage };
         }
       } else {
-        list.push({ id: 'c_' + Date.now(), label: name, icon: catFormSelectedIcon, color: catFormSelectedColor });
+        list.push({ id: 'c_' + Date.now(), label: name, icon: catFormSelectedIcon, color: catFormSelectedColor, customImage: catFormCustomImage });
       }
 
       saveAllToLocalStorage();
       renderCategoriesManageList();
       renderCategorySelection();
+      updateCalculatedBalances();
+      renderTransactions();
       closeCategoryFormModal();
     }
 
     function deleteCategory(catId) {
-      if (confirm('Apakah Anda yakin ingin menghapus kategori ini?')) {
+      showConfirmDialog('Apakah Anda yakin ingin menghapus kategori ini?', () => {
         if (activeManageCatTab === 'out') {
           categoriesOut = categoriesOut.filter(c => c.id !== catId);
         } else {
@@ -1202,7 +1608,7 @@
         saveAllToLocalStorage();
         renderCategoriesManageList();
         renderCategorySelection();
-      }
+      }, 'Hapus Kategori');
     }
 
     function openSettingsModal() {
@@ -1230,20 +1636,21 @@
         const jsonStr = JSON.stringify(projectData, null, 2);
         const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
-        
+
         const a = document.createElement('a');
         a.style.display = 'none';
         a.href = url;
         a.download = 'projects.json';
         document.body.appendChild(a);
         a.click();
-        
+
         setTimeout(() => {
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
         }, 100);
+        showNotice('File projects.json berhasil diunduh ke perangkat Anda.', 'Export Berhasil');
       } catch (err) {
-        alert('Gagal mendownload otomatis. Gunakan tombol "Salin Teks JSON".');
+        showNotice('Gagal mengunduh otomatis. Gunakan tombol "Salin Teks JSON".', 'Gagal Export', true);
       }
     }
 
@@ -1255,7 +1662,7 @@
       tempArea.select();
       document.execCommand('copy');
       document.body.removeChild(tempArea);
-      alert('Data JSON berhasil disalin ke clipboard! Anda dapat menyimpannya di Catatan/Notes HP.');
+      showNotice('Data JSON berhasil disalin ke clipboard.', 'Tersalin');
     }
 
     function importProjectsJson(event) {
@@ -1277,26 +1684,27 @@
             updateCalculatedBalances();
             renderTransactions();
             closeSettingsModal();
-            alert('Data projects.json berhasil di-import!');
+            showNotice('Data dari projects.json berhasil dipulihkan!', 'Import Berhasil');
           } else {
-            alert('Format file projects.json tidak sesuai.');
+            showNotice('Format file projects.json tidak sesuai.', 'Format Salah', true);
           }
         } catch (err) {
-          alert('Gagal membaca file JSON: ' + err.message);
+          showNotice('Gagal membaca file JSON: ' + err.message, 'Error File', true);
         }
       };
       reader.readAsText(file);
     }
 
     function clearAllData() {
-      if (confirm('Apakah Anda yakin ingin mengosongkan semua data transaksi dan kantong?')) {
+      showConfirmDialog('Semua catatan transaksi dan daftar rekening akan dikosongkan. Tindakan ini tidak dapat dibatalkan.', () => {
         transactions = [];
-        wallets = [{ id: 'cash', name: 'Cash', initialBalance: 0, category: 'Tunai', icon: 'wallet', color: 'bg-blue-600' }];
+        wallets = [{ id: 'cash', name: 'Tunai', initialBalance: 0, category: 'Tunai', icon: 'wallet', color: 'bg-blue-600' }];
         populateWalletOptions();
         updateCalculatedBalances();
         renderTransactions();
         closeSettingsModal();
-      }
+        showNotice('Seluruh data telah direset ke pengaturan awal.', 'Data Dikosongkan');
+      }, 'Reset Data');
     }
 
     function toggleHideBalance() {
@@ -1307,9 +1715,12 @@
 
     function setFilterType(type) {
       activeFilterType = type;
-      document.getElementById('btnFilterAll').className = `flex-1 py-2 text-center rounded-lg font-medium ${type === 'all' ? 'bg-[#27382d] text-white' : 'text-gray-400 hover:text-white'}`;
-      document.getElementById('btnFilterIn').className = `flex-1 py-2 text-center rounded-lg font-medium ${type === 'in' ? 'bg-[#27382d] text-white' : 'text-gray-400 hover:text-white'}`;
-      document.getElementById('btnFilterOut').className = `flex-1 py-2 text-center rounded-lg font-medium ${type === 'out' ? 'bg-[#27382d] text-white' : 'text-gray-400 hover:text-white'}`;
+      const baseInactive = 'flex-1 py-2 text-center rounded-xl font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-all';
+      const baseActive = 'flex-1 py-2 text-center rounded-xl font-bold bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-sm transition-all';
+
+      document.getElementById('btnFilterAll').className = type === 'all' ? baseActive : baseInactive;
+      document.getElementById('btnFilterIn').className = type === 'in' ? baseActive : baseInactive;
+      document.getElementById('btnFilterOut').className = type === 'out' ? baseActive : baseInactive;
       renderTransactions();
     }
 
@@ -1325,16 +1736,16 @@
 
     function formatFullDateWithMonth(dateStr) {
       if (!dateStr) return '';
-      const date = new Date(dateStr);
-      return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      const date = parseLocalDate(dateStr);
+      return date.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
     }
 
     function updateFormattedDateDisplay() {
       const dateInputVal = document.getElementById('inputDate').value;
       const displayElem = document.getElementById('formattedDateText');
       if (dateInputVal) {
-        const d = new Date(dateInputVal);
-        displayElem.innerText = `Tanggal dipilih: ${d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
+        const d = parseLocalDate(dateInputVal);
+        displayElem.innerText = `Hari & Tanggal: ${d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
       } else {
         displayElem.innerText = '';
       }
