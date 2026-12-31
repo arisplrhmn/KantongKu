@@ -1,0 +1,27 @@
+{
+"name": "KantongKu — Personal Mobile Banking",
+"short_name": "KantongKu",
+"description": "Catat saldo rekening, kantong, dan mutasi transaksi harian secara offline.",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#060B14",
+"theme_color": "#1D4ED8",
+"lang": "id",
+"categories": ["finance", "utilities"],
+"icons": [
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231D4ED8'/%3E%3Cstop offset='100%25' stop-color='%230EA5E9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23g)'/%3E%3Cpath d='M96 36L40 66v10h112V66L96 36zm-44 54v52h16V90H52zm36 0v52h16V90H88zm36 0v52h16V90h-16zM36 152v14h120v-14H36z' fill='%23ffffff'/%3E%3C/svg%3E",
+"sizes": "192x192",
+"type": "image/svg+xml",
+"purpose": "any"
+},
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231D4ED8'/%3E%3Cstop offset='100%25' stop-color='%230EA5E9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='116' fill='url(%23g)'/%3E%3Cpath d='M256 96L106 176v28h300v-28L256 96zm-118 144v138h44V240h-44zm96 0v138h44V240h-44zm96 0v138h44V240h-44zM96 406v36h320v-36H96z' fill='%23ffffff'/%3E%3C/svg%3E",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
